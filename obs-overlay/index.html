@@ -7,21 +7,57 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- Pixel art, drawn as shapes. Faces take their fur colour from --coat. -->
+  <svg class="sprites" width="0" height="0" aria-hidden="true"><defs>
+    <symbol id="face-cat" viewBox="0 0 16 14"><path fill="var(--coat)" d="M2 1h1v1h-1zM13 1h1v1h-1zM3 2h2v1h-2zM11 2h2v1h-2zM4 3h2v1h-2zM10 3h2v1h-2zM2 4h12v1h-12zM1 5h14v1h-14zM1 6h2v1h-2zM5 6h6v1h-6zM13 6h2v1h-2zM1 7h2v1h-2zM5 7h6v1h-6zM13 7h2v1h-2zM1 8h2v1h-2zM5 8h6v1h-6zM13 8h2v1h-2zM3 9h4v1h-4zM9 9h4v1h-4zM1 10h6v1h-6zM9 10h6v1h-6zM2 11h12v1h-12zM4 12h8v1h-8z"/><path fill="rgba(30,10,50,.24)" d="M7 4h2v1h-2zM7 5h2v1h-2z"/><path fill="rgba(255,255,255,.62)" d="M6 8h4v1h-4zM5 9h2v1h-2zM9 9h2v1h-2zM4 10h3v1h-3zM9 10h3v1h-3zM5 11h6v1h-6z"/><path fill="#2f1f4f" d="M1 0h2v1h-2zM13 0h2v1h-2zM1 1h1v1h-1zM3 1h2v1h-2zM11 1h2v1h-2zM14 1h1v1h-1zM1 2h1v1h-1zM5 2h1v1h-1zM10 2h1v1h-1zM14 2h1v1h-1zM1 3h1v1h-1zM6 3h4v1h-4zM14 3h1v1h-1zM1 4h1v1h-1zM14 4h1v1h-1zM0 5h1v1h-1zM15 5h1v1h-1zM0 6h1v1h-1zM15 6h1v1h-1zM0 7h1v1h-1zM15 7h1v1h-1zM0 8h1v1h-1zM15 8h1v1h-1zM0 9h1v1h-1zM15 9h1v1h-1zM0 10h1v1h-1zM7 10h2v1h-2zM15 10h1v1h-1zM1 11h1v1h-1zM14 11h1v1h-1zM2 12h2v1h-2zM12 12h2v1h-2zM4 13h8v1h-8z"/><path fill="#ffadc0" d="M2 2h1v1h-1zM13 2h1v1h-1zM2 3h2v1h-2zM12 3h2v1h-2z"/><path fill="#fff" d="M3 6h1v1h-1zM12 6h1v1h-1z"/><path fill="var(--eye,#2f1f4f)" d="M4 6h1v1h-1zM11 6h1v1h-1zM3 7h2v1h-2zM11 7h2v1h-2zM3 8h2v1h-2zM11 8h2v1h-2z"/><path fill="#c2516b" d="M7 9h2v1h-2z"/><path fill="#ff9fa8" d="M1 9h2v1h-2zM13 9h2v1h-2z"/></symbol>
+    <symbol id="face-fox" viewBox="0 0 16 14"><path fill="var(--coat)" d="M3 3h3v1h-3zM10 3h3v1h-3zM3 4h10v1h-10zM1 5h14v1h-14zM1 6h2v1h-2zM5 6h6v1h-6zM13 6h2v1h-2zM1 7h2v1h-2zM5 7h6v1h-6zM13 7h2v1h-2zM1 8h2v1h-2zM5 8h6v1h-6zM13 8h2v1h-2zM1 9h14v1h-14zM2 10h12v1h-12zM3 11h4v1h-4zM9 11h4v1h-4zM5 12h2v1h-2zM9 12h2v1h-2z"/><path fill="rgba(255,255,255,.62)" d="M1 8h2v1h-2zM7 8h2v1h-2zM13 8h2v1h-2zM1 9h4v1h-4zM6 9h4v1h-4zM11 9h4v1h-4zM2 10h12v1h-12zM3 11h4v1h-4zM9 11h4v1h-4zM5 12h2v1h-2zM9 12h2v1h-2z"/><path fill="#2f1f4f" d="M1 0h2v1h-2zM13 0h2v1h-2zM1 1h1v1h-1zM3 1h1v1h-1zM12 1h1v1h-1zM14 1h1v1h-1zM1 2h1v1h-1zM4 2h2v1h-2zM10 2h2v1h-2zM14 2h1v1h-1zM1 3h1v1h-1zM6 3h4v1h-4zM14 3h1v1h-1zM1 4h1v1h-1zM14 4h1v1h-1zM0 5h1v1h-1zM15 5h1v1h-1zM0 6h1v1h-1zM15 6h1v1h-1zM0 7h1v1h-1zM15 7h1v1h-1zM0 8h1v1h-1zM15 8h1v1h-1zM0 9h1v1h-1zM15 9h1v1h-1zM1 10h1v1h-1zM14 10h1v1h-1zM2 11h1v1h-1zM13 11h1v1h-1zM3 12h2v1h-2zM7 12h2v1h-2zM11 12h2v1h-2zM5 13h6v1h-6z"/><path fill="#ffadc0" d="M2 3h1v1h-1zM13 3h1v1h-1zM2 4h1v1h-1zM13 4h1v1h-1z"/><path fill="#fff" d="M3 6h1v1h-1zM12 6h1v1h-1z"/><path fill="var(--eye,#2f1f4f)" d="M4 6h1v1h-1zM11 6h1v1h-1zM3 7h2v1h-2zM11 7h2v1h-2zM3 8h2v1h-2zM11 8h2v1h-2z"/><path fill="#c2516b" d="M7 11h2v1h-2z"/><path fill="#3b2a35" d="M2 1h1v1h-1zM13 1h1v1h-1zM2 2h2v1h-2zM12 2h2v1h-2z"/></symbol>
+    <symbol id="face-dog" viewBox="0 0 16 14"><path fill="var(--coat)" d="M4 1h8v1h-8zM2 2h12v1h-12zM1 3h2v1h-2zM4 3h8v1h-8zM13 3h2v1h-2zM1 4h2v1h-2zM4 4h8v1h-8zM13 4h2v1h-2zM1 5h2v1h-2zM4 5h8v1h-8zM13 5h2v1h-2zM1 6h2v1h-2zM6 6h4v1h-4zM13 6h2v1h-2zM1 7h2v1h-2zM6 7h4v1h-4zM13 7h2v1h-2zM1 8h2v1h-2zM6 8h4v1h-4zM13 8h2v1h-2zM1 9h2v1h-2zM4 9h3v1h-3zM9 9h3v1h-3zM13 9h2v1h-2zM4 10h3v1h-3zM9 10h3v1h-3zM4 11h8v1h-8zM5 12h2v1h-2zM9 12h2v1h-2z"/><path fill="rgba(30,10,50,.24)" d="M2 2h1v1h-1zM13 2h1v1h-1zM1 3h2v1h-2zM13 3h2v1h-2zM1 4h2v1h-2zM13 4h2v1h-2zM1 5h2v1h-2zM13 5h2v1h-2zM1 6h2v1h-2zM13 6h2v1h-2zM1 7h2v1h-2zM13 7h2v1h-2zM1 8h2v1h-2zM13 8h2v1h-2zM1 9h2v1h-2zM13 9h2v1h-2z"/><path fill="rgba(255,255,255,.62)" d="M6 8h4v1h-4zM5 9h2v1h-2zM9 9h2v1h-2zM5 10h2v1h-2zM9 10h2v1h-2zM5 11h6v1h-6zM5 12h2v1h-2zM9 12h2v1h-2z"/><path fill="#2f1f4f" d="M4 0h8v1h-8zM2 1h2v1h-2zM12 1h2v1h-2zM1 2h1v1h-1zM14 2h1v1h-1zM0 3h1v1h-1zM3 3h1v1h-1zM12 3h1v1h-1zM15 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM12 4h1v1h-1zM15 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM12 5h1v1h-1zM15 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM12 6h1v1h-1zM15 6h1v1h-1zM0 7h1v1h-1zM3 7h1v1h-1zM12 7h1v1h-1zM15 7h1v1h-1zM0 8h1v1h-1zM3 8h1v1h-1zM12 8h1v1h-1zM15 8h1v1h-1zM0 9h1v1h-1zM3 9h1v1h-1zM12 9h1v1h-1zM15 9h1v1h-1zM1 10h3v1h-3zM12 10h3v1h-3zM3 11h1v1h-1zM12 11h1v1h-1zM3 12h2v1h-2zM11 12h2v1h-2zM4 13h3v1h-3zM9 13h3v1h-3z"/><path fill="#fff" d="M4 6h1v1h-1zM11 6h1v1h-1z"/><path fill="var(--eye,#2f1f4f)" d="M5 6h1v1h-1zM10 6h1v1h-1zM4 7h2v1h-2zM10 7h2v1h-2zM4 8h2v1h-2zM10 8h2v1h-2z"/><path fill="#c2516b" d="M7 9h2v1h-2zM7 10h2v1h-2z"/><path fill="#ff7d96" d="M7 12h2v1h-2zM7 13h2v1h-2z"/></symbol>
+    <symbol id="face-wolf" viewBox="0 0 16 14"><path fill="var(--coat)" d="M4 2h1v1h-1zM11 2h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM11 3h1v1h-1zM13 3h1v1h-1zM2 4h12v1h-12zM1 5h14v1h-14zM1 6h2v1h-2zM5 6h6v1h-6zM13 6h2v1h-2zM1 7h2v1h-2zM5 7h6v1h-6zM13 7h2v1h-2zM1 8h2v1h-2zM5 8h6v1h-6zM13 8h2v1h-2zM1 9h6v1h-6zM9 9h6v1h-6zM2 10h5v1h-5zM9 10h5v1h-5zM3 11h4v1h-4zM9 11h4v1h-4zM4 12h8v1h-8z"/><path fill="rgba(30,10,50,.24)" d="M6 4h4v1h-4zM6 5h4v1h-4zM6 6h4v1h-4zM6 7h4v1h-4z"/><path fill="rgba(255,255,255,.62)" d="M1 8h1v1h-1zM5 8h6v1h-6zM14 8h1v1h-1zM1 9h6v1h-6zM9 9h6v1h-6zM2 10h5v1h-5zM9 10h5v1h-5zM3 11h4v1h-4zM9 11h4v1h-4zM4 12h8v1h-8z"/><path fill="#2f1f4f" d="M2 0h2v1h-2zM12 0h2v1h-2zM2 1h1v1h-1zM4 1h1v1h-1zM11 1h1v1h-1zM13 1h1v1h-1zM1 2h1v1h-1zM5 2h1v1h-1zM10 2h1v1h-1zM14 2h1v1h-1zM1 3h1v1h-1zM5 3h6v1h-6zM14 3h1v1h-1zM1 4h1v1h-1zM14 4h1v1h-1zM0 5h1v1h-1zM15 5h1v1h-1zM0 6h1v1h-1zM15 6h1v1h-1zM0 7h1v1h-1zM15 7h1v1h-1zM0 8h1v1h-1zM15 8h1v1h-1zM0 9h1v1h-1zM15 9h1v1h-1zM1 10h1v1h-1zM14 10h1v1h-1zM2 11h1v1h-1zM7 11h2v1h-2zM13 11h1v1h-1zM3 12h1v1h-1zM12 12h1v1h-1zM4 13h8v1h-8z"/><path fill="#ffadc0" d="M3 2h1v1h-1zM12 2h1v1h-1zM3 3h1v1h-1zM12 3h1v1h-1z"/><path fill="#fff" d="M3 6h1v1h-1zM12 6h1v1h-1z"/><path fill="var(--eye,#2f1f4f)" d="M4 6h1v1h-1zM11 6h1v1h-1zM3 7h2v1h-2zM11 7h2v1h-2zM3 8h2v1h-2zM11 8h2v1h-2z"/><path fill="#c2516b" d="M7 9h2v1h-2zM7 10h2v1h-2z"/><path fill="#3b2a35" d="M3 1h1v1h-1zM12 1h1v1h-1zM2 2h1v1h-1zM13 2h1v1h-1z"/></symbol>
+    <symbol id="face-bun" viewBox="0 0 16 14"><path fill="var(--coat)" d="M2 1h3v1h-3zM11 1h3v1h-3zM2 2h1v1h-1zM4 2h1v1h-1zM11 2h1v1h-1zM13 2h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM11 3h1v1h-1zM13 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM11 4h1v1h-1zM13 4h1v1h-1zM2 5h3v1h-3zM11 5h3v1h-3zM2 6h12v1h-12zM1 7h14v1h-14zM1 8h2v1h-2zM5 8h6v1h-6zM13 8h2v1h-2zM1 9h2v1h-2zM5 9h6v1h-6zM13 9h2v1h-2zM3 10h4v1h-4zM9 10h4v1h-4zM3 11h4v1h-4zM9 11h4v1h-4zM2 12h12v1h-12z"/><path fill="rgba(255,255,255,.62)" d="M6 10h1v1h-1zM9 10h1v1h-1zM5 11h2v1h-2zM9 11h2v1h-2z"/><path fill="#2f1f4f" d="M2 0h3v1h-3zM11 0h3v1h-3zM1 1h1v1h-1zM5 1h1v1h-1zM10 1h1v1h-1zM14 1h1v1h-1zM1 2h1v1h-1zM5 2h1v1h-1zM10 2h1v1h-1zM14 2h1v1h-1zM1 3h1v1h-1zM5 3h1v1h-1zM10 3h1v1h-1zM14 3h1v1h-1zM1 4h1v1h-1zM5 4h1v1h-1zM10 4h1v1h-1zM14 4h1v1h-1zM1 5h1v1h-1zM5 5h6v1h-6zM14 5h1v1h-1zM1 6h1v1h-1zM14 6h1v1h-1zM0 7h1v1h-1zM15 7h1v1h-1zM0 8h1v1h-1zM15 8h1v1h-1zM0 9h1v1h-1zM15 9h1v1h-1zM0 10h1v1h-1zM15 10h1v1h-1zM0 11h1v1h-1zM7 11h2v1h-2zM15 11h1v1h-1zM1 12h1v1h-1zM14 12h1v1h-1zM2 13h12v1h-12z"/><path fill="#ffadc0" d="M3 2h1v1h-1zM12 2h1v1h-1zM3 3h1v1h-1zM12 3h1v1h-1zM3 4h1v1h-1zM12 4h1v1h-1z"/><path fill="#fff" d="M3 8h1v1h-1zM12 8h1v1h-1z"/><path fill="var(--eye,#2f1f4f)" d="M4 8h1v1h-1zM11 8h1v1h-1zM3 9h2v1h-2zM11 9h2v1h-2z"/><path fill="#c2516b" d="M7 10h2v1h-2z"/><path fill="#ff9fa8" d="M1 10h2v1h-2zM13 10h2v1h-2zM1 11h2v1h-2zM13 11h2v1h-2z"/></symbol>
+    <symbol id="face-fine" viewBox="0 0 16 14"><path fill="#2f1f4f" d="M3 1h3v1h-3zM10 1h3v1h-3zM2 2h1v1h-1zM6 2h4v1h-4zM13 2h1v1h-1zM1 3h1v1h-1zM14 3h1v1h-1zM0 4h1v1h-1zM15 4h1v1h-1zM0 5h1v1h-1zM15 5h1v1h-1zM0 6h1v1h-1zM7 6h2v1h-2zM15 6h1v1h-1zM0 7h1v1h-1zM15 7h1v1h-1zM0 8h1v1h-1zM3 8h2v1h-2zM11 8h2v1h-2zM15 8h1v1h-1zM0 9h1v1h-1zM3 9h2v1h-2zM6 9h4v1h-4zM11 9h2v1h-2zM15 9h1v1h-1zM0 10h1v1h-1zM4 10h2v1h-2zM10 10h2v1h-2zM15 10h1v1h-1zM0 11h1v1h-1zM3 11h1v1h-1zM12 11h1v1h-1zM15 11h1v1h-1zM1 12h2v1h-2zM13 12h2v1h-2z"/><path fill="#fff" d="M4 4h1v1h-1zM3 5h3v1h-3zM4 6h1v1h-1z"/><path fill="#7c7799" d="M3 2h3v1h-3zM10 2h3v1h-3zM1 4h3v1h-3zM5 4h5v1h-5zM12 4h3v1h-3zM1 5h2v1h-2zM6 5h4v1h-4zM12 5h1v1h-1zM1 6h3v1h-3zM5 6h2v1h-2zM9 6h2v1h-2zM1 7h9v1h-9zM12 7h3v1h-3zM1 8h2v1h-2zM5 8h6v1h-6zM13 8h2v1h-2zM1 9h2v1h-2zM5 9h1v1h-1zM10 9h1v1h-1zM13 9h2v1h-2zM1 10h3v1h-3zM12 10h3v1h-3zM1 11h2v1h-2zM13 11h2v1h-2z"/><path fill="#b4afd0" d="M2 3h12v1h-12z"/><path fill="#ffcf33" d="M10 4h2v1h-2zM10 5h2v1h-2z"/><path fill="#ff5d78" d="M13 5h2v1h-2zM13 6h2v1h-2z"/><path fill="#4d97ff" d="M11 6h2v1h-2zM10 7h2v1h-2z"/></symbol>
+    <symbol id="face-classic" viewBox="0 0 16 14"><path fill="#2f1f4f" d="M2 2h12v1h-12zM2 3h12v1h-12zM0 4h2v1h-2zM14 4h2v1h-2zM0 5h2v1h-2zM14 5h2v1h-2zM0 6h2v1h-2zM14 6h2v1h-2zM0 7h2v1h-2zM14 7h2v1h-2zM0 8h2v1h-2zM14 8h2v1h-2zM0 9h2v1h-2zM14 9h2v1h-2zM0 10h2v1h-2zM4 10h8v1h-8zM14 10h2v1h-2zM0 11h2v1h-2zM4 11h8v1h-8zM14 11h2v1h-2zM2 12h2v1h-2zM12 12h2v1h-2zM2 13h2v1h-2zM12 13h2v1h-2z"/><path fill="#fff" d="M4 6h2v1h-2zM4 7h2v1h-2z"/><path fill="#7c7799" d="M2 6h2v1h-2zM6 6h4v1h-4zM12 6h2v1h-2zM2 7h2v1h-2zM6 7h4v1h-4zM12 7h2v1h-2zM2 8h10v1h-10zM2 9h10v1h-10zM2 10h2v1h-2zM12 10h2v1h-2zM2 11h2v1h-2zM12 11h2v1h-2z"/><path fill="#b4afd0" d="M2 4h12v1h-12zM2 5h12v1h-12z"/><path fill="#ffcf33" d="M10 6h2v1h-2zM10 7h2v1h-2z"/><path fill="#ff5d78" d="M12 8h2v1h-2zM12 9h2v1h-2z"/></symbol>
+    <symbol id="greeter" viewBox="0 0 23 21"><path fill="#f2913a" d="M1 14h2v1h-2zM1 15h2v1h-2zM2 16h2v1h-2zM3 17h2v1h-2zM4 18h1v1h-1z"/><path fill="#2f1f4f" d="M1 13h2v1h-2zM0 14h1v1h-1zM3 14h1v1h-1zM0 15h1v1h-1zM3 15h1v1h-1zM1 16h1v1h-1zM4 16h1v1h-1zM2 17h1v1h-1zM3 18h1v1h-1z"/><path fill="#f2913a" d="M7 13h8v1h-8zM7 14h8v1h-8zM6 15h10v1h-10zM6 16h10v1h-10zM6 17h10v1h-10zM7 18h1v1h-1zM10 18h2v1h-2zM14 18h1v1h-1z"/><path fill="rgba(255,255,255,.62)" d="M10 14h2v1h-2zM10 15h2v1h-2zM9 16h4v1h-4zM9 17h4v1h-4z"/><path fill="#2f1f4f" d="M6 13h1v1h-1zM15 13h1v1h-1zM6 14h1v1h-1zM15 14h1v1h-1zM5 15h1v1h-1zM16 15h1v1h-1zM5 16h1v1h-1zM16 16h1v1h-1zM5 17h1v1h-1zM16 17h1v1h-1zM5 18h2v1h-2zM8 18h2v1h-2zM12 18h2v1h-2zM15 18h2v1h-2zM6 19h3v1h-3zM10 19h2v1h-2zM13 19h3v1h-3z"/><g class="wave"><path fill="#f2913a" d="M20 8h1v1h-1zM19 9h1v1h-1zM21 9h1v1h-1zM19 10h3v1h-3zM18 11h3v1h-3zM17 12h3v1h-3zM16 13h4v1h-4zM15 14h3v1h-3zM15 15h2v1h-2z"/><path fill="#2f1f4f" d="M19 7h3v1h-3zM18 8h1v1h-1zM22 8h1v1h-1zM18 9h1v1h-1zM22 9h1v1h-1zM18 10h1v1h-1zM22 10h1v1h-1zM17 11h1v1h-1zM21 11h1v1h-1zM16 12h1v1h-1zM20 12h1v1h-1zM20 13h1v1h-1zM18 14h1v1h-1zM17 15h1v1h-1z"/><path fill="#ffadc0" d="M19 8h1v1h-1zM21 8h1v1h-1zM20 9h1v1h-1z"/></g><path fill="#f2913a" d="M4 1h1v1h-1zM15 1h1v1h-1zM5 2h2v1h-2zM13 2h2v1h-2zM6 3h2v1h-2zM12 3h2v1h-2zM4 4h12v1h-12zM3 5h14v1h-14zM3 6h2v1h-2zM7 6h6v1h-6zM15 6h2v1h-2zM3 7h2v1h-2zM7 7h6v1h-6zM15 7h2v1h-2zM3 8h2v1h-2zM7 8h6v1h-6zM15 8h2v1h-2zM5 9h4v1h-4zM11 9h4v1h-4zM3 10h6v1h-6zM11 10h6v1h-6zM4 11h12v1h-12zM6 12h8v1h-8z"/><path fill="rgba(30,10,50,.24)" d="M9 4h2v1h-2zM9 5h2v1h-2z"/><path fill="rgba(255,255,255,.62)" d="M8 8h4v1h-4zM7 9h2v1h-2zM11 9h2v1h-2zM6 10h3v1h-3zM11 10h3v1h-3zM7 11h6v1h-6z"/><path fill="#2f1f4f" d="M3 0h2v1h-2zM15 0h2v1h-2zM3 1h1v1h-1zM5 1h2v1h-2zM13 1h2v1h-2zM16 1h1v1h-1zM3 2h1v1h-1zM7 2h1v1h-1zM12 2h1v1h-1zM16 2h1v1h-1zM3 3h1v1h-1zM8 3h4v1h-4zM16 3h1v1h-1zM3 4h1v1h-1zM16 4h1v1h-1zM2 5h1v1h-1zM17 5h1v1h-1zM2 6h1v1h-1zM17 6h1v1h-1zM2 7h1v1h-1zM17 7h1v1h-1zM2 8h1v1h-1zM17 8h1v1h-1zM2 9h1v1h-1zM17 9h1v1h-1zM2 10h1v1h-1zM9 10h2v1h-2zM17 10h1v1h-1zM3 11h1v1h-1zM16 11h1v1h-1zM4 12h2v1h-2zM14 12h2v1h-2zM6 13h8v1h-8z"/><path fill="#ffadc0" d="M4 2h1v1h-1zM15 2h1v1h-1zM4 3h2v1h-2zM14 3h2v1h-2z"/><path fill="#fff" d="M5 6h1v1h-1zM14 6h1v1h-1z"/><path fill="var(--eye,#2f1f4f)" d="M6 6h1v1h-1zM13 6h1v1h-1zM5 7h2v1h-2zM13 7h2v1h-2zM5 8h2v1h-2zM13 8h2v1h-2z"/><path fill="#c2516b" d="M9 9h2v1h-2z"/><path fill="#ff9fa8" d="M3 9h2v1h-2zM15 9h2v1h-2z"/></symbol>
+    <symbol id="wordmark" viewBox="0 0 44 10"><path fill="#2f1f4f" d="M0 0h7v1h-7zM22 0h7v1h-7zM40 0h4v1h-4zM0 1h1v1h-1zM6 1h2v1h-2zM22 1h1v1h-1zM28 1h2v1h-2zM40 1h1v1h-1zM43 1h1v1h-1zM0 2h1v1h-1zM3 2h2v1h-2zM7 2h11v1h-11zM19 2h4v1h-4zM25 2h2v1h-2zM29 2h7v1h-7zM37 2h4v1h-4zM43 2h1v1h-1zM0 3h1v1h-1zM3 3h2v1h-2zM7 3h2v1h-2zM13 3h2v1h-2zM17 3h3v1h-3zM22 3h1v1h-1zM25 3h2v1h-2zM29 3h2v1h-2zM35 3h3v1h-3zM43 3h1v1h-1zM0 4h1v1h-1zM6 4h6v1h-6zM14 4h1v1h-1zM17 4h1v1h-1zM19 4h1v1h-1zM22 4h1v1h-1zM28 4h6v1h-6zM36 4h1v1h-1zM39 4h2v1h-2zM43 4h1v1h-1zM0 5h1v1h-1zM3 5h6v1h-6zM14 5h1v1h-1zM17 5h1v1h-1zM19 5h1v1h-1zM22 5h1v1h-1zM25 5h6v1h-6zM36 5h1v1h-1zM39 5h2v1h-2zM43 5h1v1h-1zM0 6h1v1h-1zM3 6h5v1h-5zM10 6h2v1h-2zM14 6h1v1h-1zM22 6h1v1h-1zM25 6h5v1h-5zM32 6h2v1h-2zM36 6h1v1h-1zM39 6h2v1h-2zM43 6h1v1h-1zM0 7h1v1h-1zM3 7h1v1h-1zM7 7h2v1h-2zM14 7h2v1h-2zM18 7h1v1h-1zM21 7h2v1h-2zM25 7h1v1h-1zM29 7h2v1h-2zM36 7h2v1h-2zM43 7h1v1h-1zM0 8h4v1h-4zM7 8h19v1h-19zM29 8h15v1h-15zM0 9h4v1h-4zM8 9h18v1h-18zM30 9h14v1h-14z"/><path fill="#ffa54a" d="M23 1h2v1h-2zM27 1h1v1h-1zM41 1h2v1h-2zM23 2h2v1h-2zM27 2h2v1h-2zM41 2h2v1h-2zM23 3h2v1h-2zM27 3h1v1h-1zM34 3h1v1h-1zM38 3h1v1h-1zM41 3h2v1h-2zM23 4h2v1h-2zM34 4h2v1h-2zM37 4h2v1h-2zM41 4h2v1h-2zM23 5h2v1h-2zM31 5h1v1h-1zM34 5h2v1h-2zM37 5h2v1h-2zM41 5h2v1h-2zM23 6h2v1h-2zM31 6h1v1h-1zM34 6h2v1h-2zM38 6h1v1h-1zM41 6h2v1h-2z"/><path fill="#e07a26" d="M25 1h2v1h-2zM28 3h1v1h-1zM31 3h3v1h-3zM39 3h2v1h-2zM25 4h3v1h-3zM32 5h2v1h-2zM30 6h1v1h-1zM37 6h1v1h-1zM23 7h2v1h-2zM31 7h5v1h-5zM38 7h5v1h-5z"/><path fill="#fff3dc" d="M1 1h2v1h-2zM5 1h1v1h-1zM1 2h2v1h-2zM5 2h2v1h-2zM1 3h2v1h-2zM5 3h1v1h-1zM12 3h1v1h-1zM15 3h2v1h-2zM20 3h2v1h-2zM1 4h2v1h-2zM12 4h2v1h-2zM15 4h2v1h-2zM18 4h1v1h-1zM20 4h2v1h-2zM1 5h2v1h-2zM9 5h1v1h-1zM12 5h2v1h-2zM15 5h2v1h-2zM18 5h1v1h-1zM20 5h2v1h-2zM1 6h2v1h-2zM9 6h1v1h-1zM12 6h2v1h-2zM16 6h2v1h-2zM19 6h2v1h-2z"/><path fill="#dcc6f5" d="M3 1h2v1h-2zM6 3h1v1h-1zM9 3h3v1h-3zM3 4h3v1h-3zM10 5h2v1h-2zM8 6h1v1h-1zM15 6h1v1h-1zM18 6h1v1h-1zM21 6h1v1h-1zM1 7h2v1h-2zM9 7h5v1h-5zM16 7h2v1h-2zM19 7h2v1h-2z"/></symbol>
+    <symbol id="cloud-a" viewBox="0 0 18 6"><path fill="#fff4fb" d="M6 0h3v1h-3zM5 1h6v1h-6zM3 2h8v1h-8zM13 2h2v1h-2zM3 3h13v1h-13zM1 4h1v1h-1zM5 4h4v1h-4zM12 4h4v1h-4z"/><path fill="#e3cff3" d="M2 4h3v1h-3zM9 4h3v1h-3zM16 4h1v1h-1zM0 5h18v1h-18z"/></symbol>
+    <symbol id="cloud-b" viewBox="0 0 10 4"><path fill="#fff4fb" d="M4 0h2v1h-2zM2 1h5v1h-5zM1 2h1v1h-1zM5 2h4v1h-4z"/><path fill="#e3cff3" d="M2 2h3v1h-3zM0 3h10v1h-10z"/></symbol>
+    <symbol id="sparkle" viewBox="0 0 5 5"><path fill="#fffbe8" d="M2 0h1v2h2v1h-2v2h-1v-2h-2v-1h2z"/></symbol>
+    </defs></svg>
+
+  <div class="sky" aria-hidden="true">
+    <svg class="cloud c1"><use href="#cloud-a"/></svg>
+    <svg class="cloud c2"><use href="#cloud-b"/></svg>
+    <svg class="cloud c3"><use href="#cloud-b"/></svg>
+    <svg class="sparkle s1"><use href="#sparkle"/></svg>
+    <svg class="sparkle s2"><use href="#sparkle"/></svg>
+    <svg class="sparkle s3"><use href="#sparkle"/></svg>
+    <svg class="sparkle s4"><use href="#sparkle"/></svg>
+    <svg class="sparkle s5"><use href="#sparkle"/></svg>
+    <svg class="sparkle s6"><use href="#sparkle"/></svg>
+  </div>
+
+  <header class="brand">
+    <svg class="greeter" viewBox="0 0 23 21" aria-hidden="true"><use href="#greeter"/></svg>
+    <h1><svg class="wordmark" viewBox="0 0 44 10" role="img" aria-label="PawPad"><use href="#wordmark"/></svg></h1>
+    <button id="settingsToggleBtn" class="gear">Settings</button>
+  </header>
+
   <main class="stage"><canvas id="retroCanvas" width="122" height="70"></canvas></main>
   <div id="history" class="history" hidden></div>
 
-  <div id="connectionStatus" class="status"><i></i><span id="statusText">Connecting…</span></div>
-  <button id="settingsToggleBtn" class="gear">Settings</button>
+  <div class="deck">
+    <div id="connectionStatus" class="status" role="status"><i></i><span id="statusText">Connecting…</span></div>
+    <button id="copyObsUrlBtn" class="copy">Copy OBS URL</button>
+  </div>
 
-  <aside id="settingsPanel" class="panel">
+  <aside id="settingsPanel" class="panel" aria-label="Settings">
     <header>
-      <h1>Paw<em>Pad</em></h1>
-      <button id="closePanelBtn" aria-label="Close">×</button>
+      <h2>Settings</h2>
+      <button id="closePanelBtn" aria-label="Close settings">×</button>
     </header>
 
     <div class="scroll">
       <details class="grp" data-grp="look" open>
-        <summary>Look</summary>
+        <summary>Appearance<span class="sum" data-sum="look"></span></summary>
         <div class="body">
           <div class="field">
             <span class="lbl">Controller</span>
@@ -29,14 +65,14 @@
           </div>
           <div class="field">
             <span class="lbl">Style</span>
-            <select id="styleInput" data-seg><option value="classic">Classic</option><option value="fine">Fine</option><option value="bun">Bun</option><option value="cat">Cat</option><option value="fox">Fox</option><option value="dog">Dog</option><option value="wolf">Wolf</option></select>
+            <select id="styleInput" data-seg="portrait"><option value="classic">Classic</option><option value="fine">Fine</option><option value="bun">Bun</option><option value="cat">Cat</option><option value="fox">Fox</option><option value="dog">Dog</option><option value="wolf">Wolf</option></select>
           </div>
           <div class="field" id="toneRow">
             <span class="lbl">Colors</span>
             <select id="toneInput" data-seg><option value="default">Default</option><option value="midnight">Midnight</option></select>
           </div>
           <div class="field" id="coatRow">
-            <span class="lbl" id="coatLabel">Which cat</span>
+            <span class="lbl" id="coatLabel">Coat color</span>
             <select id="coatInput" data-seg="swatch"></select>
           </div>
           <div class="field">
@@ -57,7 +93,7 @@
           <label class="switch" title="Squeeze the triggers: each one shrinks as you pull it."><span>Squeeze triggers</span><input type="checkbox" id="squeezeToggle"><b></b></label>
           <label class="switch" title="Furry styles: a squeezed trigger bulges out a little as you pull it."><span>Trigger bulge</span><input type="checkbox" id="bulgeToggle" checked><b></b></label>
           <label class="switch" title="Furry styles: every pressed button squashes and bulges, then bounces back."><span>Squish buttons</span><input type="checkbox" id="squishToggle"><b></b></label>
-          <label class="switch" title="Faint dots that trail the stick cap as it moves."><span>Stick trail</span><input type="checkbox" data-look="trail"><b></b></label>
+          <label class="switch" title="A bright, fading path of dots behind the stick cap as it moves."><span>Stick trail</span><input type="checkbox" data-look="trail"><b></b></label>
         </div>
       </details>
 
@@ -81,8 +117,19 @@
         </div>
       </details>
 
+      <details class="grp" data-grp="sound">
+        <summary>Sound<span class="sum" data-sum="sound"></span></summary>
+        <div class="body">
+          <label class="switch" title="Plays a short click for every button you press. Each style has its own voice. OBS plays it with the overlay, so turn it on only where you want to hear it."><span>Button sounds</span><input type="checkbox" data-look="sound"><b></b></label>
+          <label class="switch" title="A very quiet tick when you let go of a button."><span>Release tick</span><input type="checkbox" data-look="soundUp"><b></b></label>
+          <label class="slider"><span>Volume</span><output id="volumeVal">40%</output>
+            <input type="range" id="volumeInput" min="0" max="100" step="5" value="40"></label>
+          <div class="row"><button id="soundTestBtn" class="mini">Test sound</button></div>
+        </div>
+      </details>
+
       <details class="grp" data-grp="signal">
-        <summary>Signal<span class="sum" data-sum="signal"></span></summary>
+        <summary>Connection<span class="sum" data-sum="signal"></span></summary>
         <div class="body">
           <div class="field">
             <span class="lbl">Source</span>
@@ -102,15 +149,13 @@
       <details class="grp presets" data-grp="presets">
         <summary>Presets<span class="sum" data-sum="presets"></span></summary>
         <div class="body">
-          <div class="row"><input type="text" id="presetName" maxlength="24" placeholder="Name this look"><button id="savePresetBtn" class="mini">Save</button></div>
-          <div class="row"><select id="presetSelect" class="mini-select"></select><button id="loadPresetBtn" class="mini">Load</button><button id="deletePresetBtn" class="mini">Delete</button></div>
+          <div class="row"><input type="text" id="presetName" aria-label="Preset name" maxlength="24" placeholder="Name this look"><button id="savePresetBtn" class="mini">Save</button></div>
+          <div class="row"><select id="presetSelect" aria-label="Saved presets" class="mini-select"></select><button id="loadPresetBtn" class="mini">Load</button><button id="deletePresetBtn" class="mini">Delete</button></div>
           <div class="row"><button id="exportBtn" class="mini">Export</button><button id="importBtn" class="mini">Import</button><input type="file" id="importFile" accept="application/json" hidden></div>
           <div class="row"><button id="lookUrlBtn" class="mini">Copy look URL</button><button id="resetBtn" class="mini">Reset to defaults</button></div>
         </div>
       </details>
     </div>
-
-    <button id="copyObsUrlBtn" class="copy">Copy OBS URL</button>
   </aside>
 
   <script src="retro.js"></script>

@@ -5,10 +5,10 @@
 (function () {
   'use strict';
 
-  const config = { delayMs: 0, deadzone: 0.06, deviceKind: null, shadow: 0, fps: 60, trigger: 'level', bulge: true, squish: false, names: true, opacity: 100, calm: false, theme: 'default', trail: false, autohide: false, hideAfter: 8, shake: false, history: false };
+  const config = { delayMs: 0, deadzone: 0.06, deviceKind: null, shadow: 0, fps: 60, trigger: 'level', bulge: true, squish: false, names: true, opacity: 100, calm: false, theme: 'default', trail: false, autohide: false, hideAfter: 8, shake: false, history: false, sound: false, soundUp: true, volume: 40 };
   // Every look field: what the bridge stores, what Export and presets save, and what this browser remembers.
-  const LOOK_KEYS = ['style', 'coat', 'tone', 'layout', 'pad', 'controller', 'source', 'shadow', 'fps', 'trigger', 'bulge', 'squish', 'names', 'opacity', 'calm', 'theme', 'trail', 'autohide', 'hideAfter', 'shake', 'history'];
-  const DEFAULT_LOOK = { style: 'classic', coat: 'pumpkin', tone: 'default', layout: 'normal', pad: true, controller: 'auto', source: 'auto', shadow: 0, fps: 60, trigger: 'level', bulge: true, squish: false, names: true, opacity: 100, calm: false, theme: 'default', trail: false, autohide: false, hideAfter: 8, shake: false, history: false };
+  const LOOK_KEYS = ['style', 'coat', 'tone', 'layout', 'pad', 'controller', 'source', 'shadow', 'fps', 'trigger', 'bulge', 'squish', 'names', 'opacity', 'calm', 'theme', 'trail', 'autohide', 'hideAfter', 'shake', 'history', 'sound', 'soundUp', 'volume'];
+  const DEFAULT_LOOK = { style: 'classic', coat: 'pumpkin', tone: 'default', layout: 'normal', pad: true, controller: 'auto', source: 'auto', shadow: 0, fps: 60, trigger: 'level', bulge: true, squish: false, names: true, opacity: 100, calm: false, theme: 'default', trail: false, autohide: false, hideAfter: 8, shake: false, history: false, sound: false, soundUp: true, volume: 40 };
   const snapshot = () => Object.fromEntries(LOOK_KEYS.map((k) => [k, config[k]]));
   const storeKey = (k) => 'pad' + k[0].toUpperCase() + k.slice(1);
   const stateQueue = []; // FIFO buffer that delays input to match capture-card lag
@@ -45,11 +45,12 @@
   const opacityVal = $('opacityVal');
   const hideAfterInput = $('hideAfterInput');
   const hideAfterVal = $('hideAfterVal');
+  const volumeInput = $('volumeInput');
+  const volumeVal = $('volumeVal');
   const squeezeToggle = $('squeezeToggle');
   const bulgeToggle = $('bulgeToggle');
   const squishToggle = $('squishToggle');
   const namesToggle = $('namesToggle');
-  const coatLabel = $('coatLabel');
   const hideAfterRow = $('hideAfterRow');
   const historyBox = $('history');
   const statLine = $('statLine');
@@ -71,15 +72,21 @@
   const segSelects = [...document.querySelectorAll('select[data-seg]')];
   segSelects.forEach((sel) => {
     const box = document.createElement('div');
-    box.className = `seg${sel.dataset.seg === 'swatch' ? ' swatch' : ''}`;
+    box.className = `seg ${sel.dataset.seg}`;
     box.setAttribute('role', 'radiogroup');
+    const lbl = sel.closest('.field').querySelector('.lbl');
+    lbl.id = lbl.id || `${sel.id}Label`;
+    box.setAttribute('aria-labelledby', lbl.id);
     [...sel.options].forEach((o) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.dataset.v = o.value;
       btn.hidden = false;
       btn.setAttribute('role', 'radio');
-      if (sel.dataset.seg === 'swatch') btn.innerHTML = `<i style="--dot:${COAT_DOT[o.value]}"></i>`;
+      if (sel.dataset.seg) { // a tiny portrait: one per style, or this style's animal in each coat colour
+        const coat = COAT_DOT[o.value] ? ` style="--coat:${COAT_DOT[o.value]}"` : '';
+        btn.innerHTML = `<svg viewBox="0 0 16 14" aria-hidden="true"${coat}><use href="#face-${coatStyleOf(o.value) || o.value}"/></svg>`;
+      }
       btn.append(o.textContent);
       btn.addEventListener('click', () => {
         if (sel.value !== o.value) { sel.value = o.value; sel.dispatchEvent(new Event('change')); }
@@ -109,6 +116,7 @@
     config.delayMs = ms;
     delayInput.value = ms;
     delayVal.textContent = `${ms} ms`;
+    updateSummaries();
   }
 
   // One look = style + coat/tone + layout + touchpad + controller type. applyLook merges a partial change and redraws.
@@ -140,6 +148,9 @@
     config.shake = l.shake === true || l.shake === 'true'; // optional: a hard shake makes the pad bounce (off by default)
     setHideAfter(Math.min(60, Math.max(2, Math.round(Number(l.hideAfter) || 8)))); // seconds of no input before that fade, 2-60
     config.history = l.history === true || l.history === 'true'; // last few presses in the corner
+    config.sound = l.sound === true || l.sound === 'true'; // a click sound for every button press (off by default)
+    config.soundUp = l.soundUp !== false && l.soundUp !== 'false'; // the quiet tick on release (on by default)
+    setVolume(Math.min(100, Math.max(0, Math.round(l.volume == null ? 40 : Number(l.volume) || 0))));
     setShadow(Math.min(100, Math.max(0, Math.round(Number(l.shadow) || 0))));
     setFps(Math.min(60, Math.max(5, Math.round(Number(l.fps) || 60))));
     setOpacity(Math.min(100, Math.max(10, Math.round(Number(l.opacity) || 100))));
@@ -148,7 +159,6 @@
     layoutInput.value = config.layout; controllerInput.value = config.controller; sourceInput.value = config.source; padToggle.checked = config.pad; squeezeToggle.checked = config.trigger === 'squeeze'; bulgeToggle.checked = config.bulge; squishToggle.checked = config.squish; namesToggle.checked = config.names;
     document.querySelectorAll('input[data-look]').forEach((el) => { el.checked = !!config[el.dataset.look]; });
     coatRow.hidden = !COAT_SETS[config.style];
-    coatLabel.textContent = `Which ${config.style}`;
     hideAfterRow.hidden = !config.autohide;
     toneRow.hidden = config.style !== 'fine';
     padLabel.textContent = ctrl === 'xbox' ? 'Guide button' : 'Touchpad';
@@ -188,6 +198,83 @@
     refreshStage();
   }
 
+  function setVolume(pct) {
+    config.volume = pct;
+    volumeInput.value = pct;
+    volumeVal.textContent = `${pct}%`;
+  }
+
+  // Button sounds: short, soft synthesized sounds (no sound files). Each style has three voices and picks one at random for every
+  // press (never the same twice running), with a hair of random pitch so no two clicks are identical. Every button has its own
+  // note on one pentatonic scale, so a mash always sounds pleasant, and letting go plays a quieter "tick". Everything goes
+  // through a low-pass filter and a compressor to keep it gentle. A page can only make sound once the browser allows it (OBS does).
+  // Voice fields: type = wave, mult = pitch against the button's note, glide = pitch at start / middle / end (x note), dur = seconds,
+  // vol = loudness, part = level of a soft second tone an octave up, vib = [Hz, depth] wobble, lp = softness (filter at lp x pitch), twice = a second quick blip.
+  const VOICES = {
+    classic: [{ type: 'triangle', mult: 1, glide: [1, 1, 0.98], dur: 0.11, vol: 1, part: 0.2 }, { type: 'sine', mult: 1, glide: [1.25, 1, 0.9], dur: 0.12, vol: 1 }, { type: 'triangle', mult: 2, glide: [1, 1, 1], dur: 0.06, vol: 0.8 }],
+    fine: [{ type: 'sine', mult: 2, glide: [1, 1, 1], dur: 0.09, vol: 0.9, part: 0.25 }, { type: 'triangle', mult: 1.5, glide: [1, 1.03, 1], dur: 0.08, vol: 0.9 }, { type: 'sine', mult: 2, glide: [0.9, 1, 1], dur: 0.07, vol: 0.9 }],
+    bun: [{ type: 'sine', mult: 2, glide: [0.8, 1.05, 1], dur: 0.12, vol: 1.1 }, { type: 'sine', mult: 2, glide: [1, 1.5, 1.2], dur: 0.16, vol: 0.9, part: 0.25 }, { type: 'sine', mult: 3, glide: [1.1, 1, 0.95], dur: 0.09, vol: 0.8 }],
+    cat: [{ type: 'triangle', mult: 1.5, glide: [0.85, 1.25, 1], dur: 0.2, vol: 0.95 }, { type: 'sine', mult: 2, glide: [1, 1.6, 1.3], dur: 0.1, vol: 0.9 }, { type: 'triangle', mult: 1, glide: [1, 1.1, 0.8], dur: 0.17, vol: 0.9, vib: [14, 0.015] }],
+    fox: [{ type: 'sine', mult: 1, glide: [0.9, 1.15, 1.04], dur: 0.11, vol: 1.1, part: 0.12, lp: 2.5 }, { type: 'sine', mult: 1, glide: [1, 1.12, 1], dur: 0.075, vol: 1, twice: true, lp: 2.5 }, { type: 'triangle', mult: 1.5, glide: [0.95, 1.12, 1], dur: 0.09, vol: 0.8, lp: 2 }],
+    dog: [{ type: 'sine', mult: 0.5, glide: [1.6, 1, 0.8], dur: 0.14, vol: 1.3, part: 0.3 }, { type: 'triangle', mult: 0.75, glide: [1.4, 1, 0.85], dur: 0.1, vol: 1.1 }, { type: 'sine', mult: 1, glide: [1.3, 1.1, 0.9], dur: 0.08, vol: 1, twice: true }],
+    wolf: [{ type: 'sine', mult: 0.5, glide: [0.8, 1.3, 1.1], dur: 0.32, vol: 1.2, vib: [6, 0.012], part: 0.2 }, { type: 'sine', mult: 0.75, glide: [1, 1.2, 0.85], dur: 0.24, vol: 1.1 }, { type: 'triangle', mult: 0.5, glide: [1, 1.05, 0.9], dur: 0.2, vol: 1.1, vib: [9, 0.02] }]
+  };
+  // Semitones above the style's root, all inside one major pentatonic scale.
+  const SEMITONE = { cross: 0, circle: 2, square: 4, triangle: 7, dpad_up: 9, dpad_right: 12, dpad_down: 14, dpad_left: 16, l1: -5, r1: -3, l3: -8, r3: -10, share: -12, options: -15, touchpad: -17 };
+  const ROOT = 440;
+  let actx = null, master = null, lastVoice = -1;
+  function audioOut() {
+    if (!actx) {
+      actx = new (window.AudioContext || window.webkitAudioContext)();
+      master = actx.createDynamicsCompressor(); // keeps a fast mash from clipping
+      master.connect(actx.destination);
+    }
+    if (actx.state === 'suspended') actx.resume();
+    return actx;
+  }
+  // One tone: wave -> soft attack -> fade -> low-pass -> master.
+  function tone(a, v, f, t, level) {
+    const osc = a.createOscillator(), amp = a.createGain(), lp = a.createBiquadFilter();
+    osc.type = v.type;
+    osc.frequency.setValueAtTime(f * v.glide[0], t);
+    osc.frequency.linearRampToValueAtTime(f * v.glide[1], t + v.dur * 0.4);
+    osc.frequency.linearRampToValueAtTime(f * v.glide[2], t + v.dur);
+    lp.type = 'lowpass'; lp.frequency.value = Math.min(4200, f * (v.lp || 4)); // lp: how bright the voice is (lower = softer) lp.Q.value = 0.4;
+    amp.gain.setValueAtTime(0.0001, t);
+    amp.gain.linearRampToValueAtTime(level, t + 0.008); // a soft start, so it never clicks
+    amp.gain.exponentialRampToValueAtTime(0.0001, t + v.dur);
+    osc.connect(amp).connect(lp).connect(master);
+    osc.start(t); osc.stop(t + v.dur + 0.03);
+    if (v.vib) { // a slow wobble on the pitch (the howl, the purr)
+      const lfo = a.createOscillator(), depth = a.createGain();
+      lfo.frequency.value = v.vib[0]; depth.gain.value = f * v.vib[1];
+      lfo.connect(depth).connect(osc.frequency); lfo.start(t); lfo.stop(t + v.dur + 0.03);
+    }
+    if (v.part) { // a quiet tone an octave up gives it a little sparkle
+      const o2 = a.createOscillator(), g2 = a.createGain();
+      o2.type = 'sine'; o2.frequency.setValueAtTime(f * 2 * v.glide[0], t); o2.frequency.linearRampToValueAtTime(f * 2 * v.glide[2], t + v.dur);
+      g2.gain.setValueAtTime(0.0001, t); g2.gain.linearRampToValueAtTime(level * v.part, t + 0.008); g2.gain.exponentialRampToValueAtTime(0.0001, t + v.dur * 0.7);
+      o2.connect(g2).connect(lp); o2.start(t); o2.stop(t + v.dur + 0.03);
+    }
+  }
+  // up: the quieter tick when a button is let go. force: the Test sound button plays even while the switch is off.
+  function playClick(button, force, up) {
+    if ((!config.sound && !force) || !config.volume || (up && !config.soundUp && !force)) return;
+    try {
+      const a = audioOut(), t = a.currentTime + 0.005;
+      const list = VOICES[config.style] || VOICES.classic;
+      let pick = Math.floor(Math.random() * list.length);
+      if (pick === lastVoice) pick = (pick + 1) % list.length; // never the same voice twice in a row
+      const level = (config.volume / 100) * 0.22;
+      const f = ROOT * 2 ** ((SEMITONE[button] || 0) / 12) * 2 ** ((Math.random() * 2 - 1) * 0.02); // up to about 35 cents either way
+      if (up) { tone(a, { type: 'sine', glide: [1.2, 1.1, 1], dur: 0.045 }, f * 2, t, level * 0.3); return; }
+      lastVoice = pick;
+      const v = list[pick], base = f * v.mult;
+      tone(a, v, base, t, level * v.vol);
+      if (v.twice) tone(a, v, base * 1.26, t + 0.07, level * v.vol * 0.8);
+    } catch (e) { /* no audio on this page */ }
+  }
+
   // Seconds of no input before auto-hide fades the controller out, 2 to 60 s (8 by default).
   function setHideAfter(sec) {
     config.hideAfter = sec;
@@ -208,16 +295,19 @@
 
   // A short line on each closed group says what is on inside it (the line hides while the group is open).
   const sums = Object.fromEntries([...document.querySelectorAll('[data-sum]')].map((el) => [el.dataset.sum, el]));
-  const listOn = (pairs) => pairs.filter(([, on]) => on).map(([name]) => name).join(' · ') || 'all off';
+  const listOn = (pairs) => pairs.filter(([, on]) => on).map(([name]) => name).join(' · ') || 'All off';
+  const picked = (sel) => sel.selectedOptions[0].textContent;
   function updateSummaries() {
-    sums.motion.textContent = listOn([['calm', config.calm], ['shake', config.shake], ['squeeze', config.trigger === 'squeeze'], ['squish', config.squish], ['trail', config.trail]]);
-    sums.show.textContent = listOn([['names', config.names], ['history', config.history], [`hide ${config.hideAfter}s`, config.autohide], ['wide', config.layout === 'wide']]);
-    sums.signal.textContent = `${{ auto: 'auto', ps4: 'PS4', local: 'this computer' }[config.source]}${simulatorToggle.checked ? ' · test' : ''}`;
+    sums.look.textContent = listOn([[picked(styleInput), true], [picked(coatInput), !coatRow.hidden], [picked(toneInput), config.tone !== 'default' && !toneRow.hidden], [picked(themeInput), config.theme !== 'default'], [`${config.opacity}%`, config.opacity < 100]]);
+    sums.motion.textContent = listOn([['Calm', config.calm], ['Shake', config.shake], ['Squeeze', config.trigger === 'squeeze'], ['Bulge', config.bulge], ['Squish', config.squish], ['Trail', config.trail]]);
+    sums.sound.textContent = config.sound ? `On · ${config.volume}%` : 'Off';
+    sums.show.textContent = listOn([['Names', config.names], [padLabel.textContent, config.pad], ['History', config.history], [`Hide ${config.hideAfter} s`, config.autohide], ['Shadow', config.shadow > 0], [`${config.fps} fps`, config.fps < 60], ['Wide', config.layout === 'wide']]);
+    sums.signal.textContent = listOn([[picked(sourceInput), true], ['Test mode', simulatorToggle.checked], [`${config.delayMs} ms delay`, config.delayMs > 0]]);
     const n = Object.keys(readPresets()).length;
-    sums.presets.textContent = n ? `${n} saved` : 'none saved';
+    sums.presets.textContent = n ? `${n} saved` : 'None saved';
   }
 
-  // Settings groups: Look starts open, the rest closed. Which ones are open is remembered per browser, not sent to OBS.
+  // Settings groups: Appearance starts open, the rest closed. Which ones are open is remembered per browser, not sent to OBS.
   const groups = [...document.querySelectorAll('details.grp')];
   let openGroups = null;
   try { openGroups = JSON.parse(localStorage.getItem('padGroups')); } catch (e) { /* storage blocked or never saved */ }
@@ -267,8 +357,8 @@
     }
   }
 
-  $('settingsToggleBtn').addEventListener('click', () => settingsPanel.classList.toggle('open'));
-  $('closePanelBtn').addEventListener('click', () => settingsPanel.classList.remove('open'));
+  $('settingsToggleBtn').addEventListener('click', () => { settingsPanel.classList.add('open'); $('closePanelBtn').focus(); }); // hidden while the panel is open
+  $('closePanelBtn').addEventListener('click', () => { settingsPanel.classList.remove('open'); $('settingsToggleBtn').focus(); });
   delayInput.addEventListener('input', (e) => setDelay(parseInt(e.target.value, 10)));
   // Every look control: apply the change here, then tell the bridge so OBS follows.
   const bind = (el, key) => el.addEventListener('change', () => { applyLook({ [key]: el === padToggle ? el.checked : el.value }); sendLook(); });
@@ -280,6 +370,9 @@
   fpsInput.addEventListener('change', () => sendLook());
   opacityInput.addEventListener('input', (e) => applyLook({ opacity: e.target.value })); // live preview while dragging
   opacityInput.addEventListener('change', () => sendLook()); // send once on release, so OBS follows
+  volumeInput.addEventListener('input', (e) => applyLook({ volume: e.target.value }));
+  volumeInput.addEventListener('change', () => sendLook());
+  $('soundTestBtn').addEventListener('click', () => ['cross', 'circle', 'triangle'].forEach((b, i) => setTimeout(() => playClick(b, true), i * 110)));
   hideAfterInput.addEventListener('input', (e) => applyLook({ hideAfter: e.target.value }));
   hideAfterInput.addEventListener('change', () => sendLook());
   squeezeToggle.addEventListener('change', () => { applyLook({ trigger: squeezeToggle.checked ? 'squeeze' : 'level' }); sendLook(); });
@@ -324,7 +417,7 @@
   shakePreviewBtn.addEventListener('click', () => window.RetroPad.shake()); // this page only: OBS shakes on a real shake
   mashToggle.addEventListener('change', () => {
     if (mashToggle.checked && !simulatorToggle.checked) { simulatorToggle.checked = true; sendSim(); }
-    setMash(mashToggle.checked); showStatus();
+    setMash(mashToggle.checked); showStatus(); updateSummaries();
   });
 
   // Radial deadzone with rescaling so the stick still reaches +/-1.
@@ -354,7 +447,8 @@
     const b = state.buttons || {};
     const names = effectiveController() === 'xbox' ? LABELS_XBOX : LABELS_PS;
     for (const k of Object.keys(b)) {
-      if (b[k] && !prevPressed[k]) { presses++; pressLog.push(names[k] || k.toUpperCase()); if (pressLog.length > 7) pressLog.shift(); }
+      if (b[k] && !prevPressed[k]) { presses++; pressLog.push(names[k] || k.toUpperCase()); playClick(k); if (pressLog.length > 7) pressLog.shift(); }
+      else if (!b[k] && prevPressed[k]) playClick(k, false, true);
     }
     prevPressed = b;
     const a = state.axes || {}, t = state.triggers || {};
@@ -458,9 +552,9 @@
       }, 2000);
     });
   });
-  $('lookUrlBtn').addEventListener('click', (e) => {
+  $('lookUrlBtn').addEventListener('click', () => {
     const url = `${window.location.origin}/?hideUI=1&look=${btoa(JSON.stringify(snapshot()))}`;
-    navigator.clipboard.writeText(url).then(() => flash(e.currentTarget, 'Copied!'));
+    navigator.clipboard.writeText(url).then(() => flash($('lookUrlBtn'), 'Copied!'));
   });
 
   // Presets: named whole looks, kept in this browser.

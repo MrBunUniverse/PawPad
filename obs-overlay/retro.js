@@ -127,6 +127,44 @@
     '..##################..', '...################...', '....##############....', '......##########......'
   ];
 
+  // Paws for the stick caps, one per animal, built from ellipses on the 0.5 grid (20 wide, 18 tall; the first two rows leave room for
+  // claws). Cat keeps its hand-drawn paw above. Each spec lists toes [cx, cy, rx, ry] and pad blobs; claws are drawn in ink above the toes.
+  // The pressed paw is the same spec spread wider and flattened, like the cat's.
+  const makePaw = ({ toes, pads, claws }, squash) => {
+    const W0 = 20, H0 = 18, sx = squash ? 1.12 : 1, sy = squash ? 0.68 : 1;
+    const W1 = Math.round(W0 * sx), H1 = Math.round(H0 * sy);
+    const inside = (list, x, y) => list.some(([cx, cy, rx, ry]) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1);
+    const rows = [], nails = [];
+    for (let j = 0; j < H1; j++) {
+      let r = '', n = '';
+      for (let i = 0; i < W1; i++) {
+        const x = (i + 0.5 - W1 / 2) / sx + W0 / 2, y = (j + 0.5 - H1 / 2) / sy + H0 / 2; // back into the unflattened paw
+        r += inside(toes, x, y) || inside(pads, x, y) ? '#' : '.';
+        n += claws && toes.some(([cx, cy, , ry]) => Math.abs(x - cx) <= 0.5 && y < cy - ry + 0.2 && y > cy - ry - 1.7) ? '#' : '.';
+      }
+      rows.push(r); nails.push(n);
+    }
+    return { paw: rows, nails };
+  };
+  const pawSet = (spec) => ({ rest: makePaw(spec, false), press: makePaw(spec, true) });
+  const PAWS = {
+    // Dog: four fat round toes, a wide heart-shaped pad, short claws.
+    dog: pawSet({
+      toes: [[2.4, 7.8, 2, 2.6], [7.4, 4.4, 2, 2.6], [12.6, 4.4, 2, 2.6], [17.6, 7.8, 2, 2.6]],
+      pads: [[10, 12, 5.2, 3.3], [6.6, 14.6, 2.6, 2.2], [13.4, 14.6, 2.6, 2.2]], claws: true
+    }),
+    // Fox: slim, long toes set close together and a small narrow pad (a fox's paw is dainty).
+    fox: pawSet({
+      toes: [[3.6, 8, 1.5, 3], [7.6, 4.8, 1.6, 3.4], [12.4, 4.8, 1.6, 3.4], [16.4, 8, 1.5, 3]],
+      pads: [[10, 13.8, 3.8, 2.7]], claws: false
+    }),
+    // Wolf: big and broad with long toes, a large pad and long claws.
+    wolf: pawSet({
+      toes: [[2.4, 8.4, 1.9, 3.4], [7.2, 5, 2.1, 3.6], [12.8, 5, 2.1, 3.6], [17.6, 8.4, 1.9, 3.4]],
+      pads: [[10, 13.6, 5.6, 3.2], [6.4, 15.2, 2, 1.8], [13.6, 15.2, 2, 1.8]], claws: true
+    })
+  };
+
   // Bunny paw on the stick cap (0.5 grid): four small round toes and a soft round pad; flattened and spread when pressed.
   const BUN_PAW = [
     '....##......##....', '...####....####...', '...####....####...', '....##......##....',
@@ -359,8 +397,10 @@
   const ctx = canvas.getContext('2d');
   // P = size of one drawn pixel in logical units: 1 = classic, 0.5 = fine (2x denser grid).
   let P = 1, last = [], lastKey = null, cat = false, bun = false, species = null, themed = false, squeeze = false, bulgeFx = false, squishFx = false, nameOn = true;
-  let calm = false, trail = false; // calm: no motion at all; trail: faint dots behind each stick cap
+  let calm = false, trail = false; // calm: no motion at all; trail: a fading path of dots behind each stick cap
   const trails = { ls: [], rs: [] };
+  const TRAIL_MS = 700; // how long a trail dot lasts
+  let trailLive = false; // the last frame still had a fading trail
   function setStyle(name, coat, tone, layout, pad, controller, triggerLook, bulge, squish, names, opts = {}) {
     ({ W, H, OX, OY, g: G } = LAYOUTS[layout] || LAYOUTS.normal);
     showPad = pad !== false;
@@ -608,22 +648,19 @@
 
   // Pixel shadow: a see-through, stepped copy of a round part, dy units lower, so it reads as a layer under it.
   const shade = (cx, cy, r, dy) => { ctx.save(); ctx.globalAlpha = 0.4; disc(cx, cy + dy, r, C.ink, true); ctx.restore(); };
-  function stick(cx, cy, v, pressed, p, key) {
+  function stickCap(cx, cy, v, pressed, p, key) {
     shade(cx, cy, 11, 2); // the well sits on a shadow step
     disc(cx, cy, 11, C.ink, true); disc(cx, cy, 10, C.grayLo, true);
     const tx = cx + Math.round(v.x * 4), ty = cy + Math.round(v.y * 4) + (pressed ? 1 : 0);
-    if (trail) { // faint dots where the cap has been, fading with age
-      const h = trails[key];
-      h.push([tx, ty]); if (h.length > 8) h.shift();
-      h.forEach(([x, y], i) => { ctx.globalAlpha = (i + 1) / (h.length + 1) * 0.5; rect(x, y, P, P, C.dim); });
-      ctx.globalAlpha = 1;
-    }
+    if (trail) trailRecord(trails[key], tx, ty);
     shade(tx, ty, 7, 1); // the cap casts a thinner shadow onto the well
     if (cat) { // no light-up: the cap keeps its coat and the paw squishes instead
       ballSq(tx, ty, 6, C.capFill, C.capHi, C.capLo, p, true, 0.5);
-      const paw = pressed ? PAW_SQUISH : PAW, py = ty + (pressed ? 0.5 : 0);
-      sprite(paw, tx, py + P, C.capLo, true); // drop shadow makes the paw pop
-      sprite(paw, tx, py, C.paw || C.bean, true);
+      const set = PAWS[species], py = ty + (pressed ? 0.5 : 0);
+      const paw = set ? (pressed ? set.press : set.rest) : { paw: pressed ? PAW_SQUISH : PAW, nails: null }; // cat keeps its own paw
+      sprite(paw.paw, tx, py + P, C.capLo, true); // drop shadow makes the paw pop
+      if (paw.nails) sprite(paw.nails, tx, py, C.ink, true); // claws peek out above the toes (dog, wolf)
+      sprite(paw.paw, tx, py, C.paw || C.bean, true);
       return;
     }
     if (bun) { // no light-up: cream cap with a pink bunny paw that squishes when pressed
@@ -635,6 +672,31 @@
     }
     ball(tx, ty, 6, pressed ? C.yellow : C.gray, pressed ? C.white : C.grayHi, pressed ? C.gold : C.grayLo, true);
     disc(tx, ty, 2, pressed ? C.gold : C.grayLo, true);
+  }
+  // The stick: well and cap first, then (if on) its trail on top, so the path shows over the cap instead of hiding behind it.
+  function stick(cx, cy, v, pressed, p, key) {
+    stickCap(cx, cy, v, pressed, p, key);
+    if (trail) trailDraw(trails[key]);
+  }
+  // Trail: the cap's path as bright dots that fade. A move is filled in unit by unit, so a fast flick still leaves a line.
+  function trailRecord(h, x, y) {
+    const now = performance.now(), last = h[h.length - 1];
+    if (last && (last.x !== x || last.y !== y)) {
+      const n = Math.max(Math.abs(x - last.x), Math.abs(y - last.y));
+      for (let i = 1; i <= n; i++) h.push({ x: Math.round(last.x + (x - last.x) * i / n), y: Math.round(last.y + (y - last.y) * i / n), t: now });
+    } else if (!last) h.push({ x, y, t: now });
+    while (h.length && now - h[0].t > TRAIL_MS) h.shift();
+  }
+  function trailDraw(h) {
+    const now = performance.now();
+    if (h.length > 1) trailLive = true; // keeps the pad redrawing while the trail fades out
+    h.forEach((pt, i) => {
+      if (i === h.length - 1 && h.length === 1) return;
+      const age = (now - pt.t) / TRAIL_MS;
+      ctx.globalAlpha = Math.max(0, 1 - age);
+      disc(pt.x, pt.y, age < 0.25 ? 2 : 1, C.on, true); // fat at first, then a thin line as it fades
+    });
+    ctx.globalAlpha = 1;
   }
 
   // Xbox face buttons: the same four slots, labelled A (bottom) B (right) X (left) Y (top).
@@ -688,11 +750,12 @@
     const key = [Object.values(b).join(), Math.round(left.x * 4), Math.round(left.y * 4), Math.round(right.x * 4), Math.round(right.y * 4),
       Math.round((tr.l2_norm || 0) * 100), Math.round((tr.r2_norm || 0) * 100), touching ? 1 : 0, boingFrame(),
       Math.round(foldAngle('left') * 100), Math.round(foldAngle('right') * 100), Math.round(shakeLevel() * 100),
-      squishFx ? SQ_BUTTONS.map(n => Math.round(sq[n].p * 32)).join() : ''].join('|');
+      squishFx ? SQ_BUTTONS.map(n => Math.round(sq[n].p * 32)).join() : '', trail && trailLive ? Math.floor(performance.now() / 40) : ''].join('|');
     if (key === lastKey) return;
     lastKey = key;
 
     ctx.clearRect(OX, OY, W, H);
+    trailLive = false;
     const at = (name, fn) => { ctx.save(); ctx.translate(...G[name]); fn(); ctx.restore(); }; // the layout position of a group
     // Every button, trigger, bumper and stick is its own part with its own shake, so they bounce out of step.
     const part = (key, fn) => { const [jx, jy] = shakeOffset(key); ctx.save(); ctx.translate(jx, jy); fn(); ctx.restore(); };
@@ -710,15 +773,18 @@
     // PlayStation: the touchpad is a block that bounces when touched and darkens when clicked.
     // Xbox: a round Guide button (the same 'touchpad' slot). Bun / Cat ears sit on whichever it is.
     const by = !xbox && touching ? 29 : 31;
+    // The pad squishes (its top edge drops, its sides push out), and the ears are attached to it, so they follow.
+    const tp = sqp('touchpad'), sqPad = squashed(64, by, 32, 14, tp);
+    const earDrop = xbox ? sn(tp * 1.5) : sqPad.y - by, earOut = xbox ? sn(tp) : 64 - sqPad.x;
     if (showPad) at('pad', () => part('touchpad', () => {
       if (xbox) {
-        if (bun || species === 'dog') ears(33, 4);
-        else if (cat) catEars([[77.5, 1], [82.5, -1]], 36.5, TRI[species].x); // anchors sit inside the button's outline; the button covers the bases
+        if (bun || species === 'dog') ears(33 + earDrop, 4 + earOut);
+        else if (cat) catEars([[77.5 - earOut, 1], [82.5 + earOut, -1]], 36.5 + earDrop, TRI[species].x); // anchors sit inside the button's outline; the button covers the bases
         guide(b.touchpad, sqp('touchpad'));
         return;
       }
-      if (bun || species === 'dog') ears(by); // ears stay attached to the pad: they rise with it and boing on top
-      else if (cat) catEars([[70, 1], [90, -1]], by + 0.5, b.touchpad ? TRI[species].down : TRI[species].ps); // ears behind the touchpad: its top edge covers their bases
+      if (bun || species === 'dog') ears(by + earDrop, 12 + earOut); // ears stay attached to the pad: they rise and squish with it and boing on top
+      else if (cat) catEars([[70 - earOut, 1], [90 + earOut, -1]], by + 0.5 + earDrop, b.touchpad ? TRI[species].down : TRI[species].ps); // ears behind the touchpad: its top edge covers their bases
       if (bun) pBox(64, by, 32, 14, b.touchpad ? C.padLo : C.pad, b.touchpad ? C.pad : C.padHi, C.padLo, sqp('touchpad'));
       else if (themed) pBox(64, by, 32, 14, b.touchpad ? C.grayLo : C.grayHi, b.touchpad ? C.gray : C.white, C.grayLo, sqp('touchpad'));
       else pBox(64, by, 32, 14, b.touchpad ? C.brown : C.gold, b.touchpad ? C.brown : C.yellow, C.brown, sqp('touchpad'));
@@ -746,7 +812,7 @@
   }
 
   // Called once per overlay frame (app.js), so a squish keeps moving when no new pad state arrives.
-  function tick() { if (squishFx && (sqBusy || sqHeld)) draw(...last); }
+  function tick() { if ((squishFx && (sqBusy || sqHeld)) || (trail && trailLive)) draw(...last); }
   // coats: each furry style's coat names (the first is the default). squish(name): that button's current squish, for tests.
   window.RetroPad = { draw, setStyle, latch, tick, shake, coats: SPECIES, squish: n => sq[n].p };
   setStyle('classic');

@@ -87,8 +87,8 @@ In a web browser, go to **http://localhost:8080/** and open **Settings**. Your c
 | **Controller** | **Auto** picks the right controller for what you plug in. You can also choose **PlayStation** or **Xbox** |
 | **Style** | **Classic** (chunky pixels, the default). **Fine** (smoother and sharper). **Bun** (a cute bunny with ears that bounce when you press the touchpad, and fold down on the side of the bumper you press: L1 for the left ear, R1 for the right). **Cat** (cat ears that fold down with the bumper on their side, and paw-print sticks). **Fox** (tall pointed ears with dark tips, four coats: red, snow, silver, fennec). **Dog** (floppy ears that bounce with the touchpad, four coats: golden, chocolate, husky, corgi). **Wolf** (tall upright ears, four coats: grey, black, white, timber) |
 | **Colors** | For Fine: **Default**, or **Midnight** (dark) |
-| **Which cat** | For Cat: Pumpkin, Shadow, Snowball, Smokey or Mittens |
-| **Layout** | **Normal**, or **Wide** (one short row, handy when a game's HUD is in the way) |
+| **Coat color** | For Cat: Pumpkin, Shadow, Snowball, Smokey or Mittens |
+| **Shape** | **Normal**, or **Wide** (one short row, handy when a game's HUD is in the way) |
 | **Touchpad** | Show or hide the touchpad (or the Guide button on the Xbox look) |
 | **Shadow** | A soft shadow behind the controller so it stands out on a busy game screen. Drag the slider to make it stronger; **Off** is the default |
 | **Frame rate** | How often the overlay redraws, 5 to 60 fps. Lower it to use less CPU, or for a choppy, stylised look. 60 is the default |
@@ -100,8 +100,9 @@ In a web browser, go to **http://localhost:8080/** and open **Settings**. Your c
 | **Calm mode** | Stops all motion: no bounce, wobble, ear folds or trigger bulge. Shapes still change. Good for viewers who get overstimulated |
 | **Auto-hide when idle** | Fades the controller out after a set time with no input, and brings it back on the next press. **Hide after** sets that time, from 2 to 60 seconds (8 by default) |
 | **Input history** | Shows the last seven buttons pressed, in the corner of the overlay |
-| **Stick trail** | Faint dots that trail each stick cap as it moves |
-| **Settings groups** | The panel opens on Look only; Motion, On screen, Signal and Presets are one click away (+ / −). Every setting is still there, and this browser remembers which groups you left open |
+| **Button sounds** | A soft, short sound for every button press. Each style has three voices it picks from at random, with a touch of random pitch (a pop for Bun, a mew for Cat, a yip for Fox, a woof for Dog, a howl for Wolf), and each button plays its own note on one pleasant scale. A quieter tick plays when you let go (**Release tick**). Off by default; has a volume slider and a Test sound button. OBS plays it with the overlay, so turn it on only on the page you want to hear it from |
+| **Stick trail** | A bright fading path of dots behind each stick cap as it moves |
+| **Settings groups** | The panel opens on Appearance only; Motion, On screen, Sound, Connection and Presets are one click away (+ / −). Every setting is still there, and this browser remembers which groups you left open |
 | **Presets, export and reset** | Save named looks, export and import a look as a JSON file, or reset everything to the defaults. **Copy look URL** makes a link that pins one OBS scene to one look |
 | **Signal** | Shows packets per second from the bridge, time since the last packet, and presses per second |
 | **Button names** | Names the triggers and bumpers: LT / RT and LB / RB on the Xbox look, L2 / R2 and L1 / R1 on the PlayStation look. Triggers show their name in Squeeze mode only, since the level meter fills their box. On by default |
